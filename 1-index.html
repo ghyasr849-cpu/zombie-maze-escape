@@ -59387,20 +59387,20 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' }); }
 catch { document.querySelector('#start-screen .subtitle').textContent='المتصفح لا يدعم WebGL. جرّب فتح الملف في متصفح حديث يدعم الرسومات ثلاثية الأبعاد.'; document.querySelectorAll('#start-screen button').forEach(b=>b.disabled=true); throw new Error('WebGL unavailable'); }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.52;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04050a);
-scene.fog = new THREE.FogExp2(0x04050a, 0.052);
+scene.background = new THREE.Color(0x0d1420);
+scene.fog = new THREE.FogExp2(0x0d1420, 0.042);
 
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.08, 120);
 
-scene.add(new THREE.AmbientLight(0x7589ab, 1.05));
-const hemi = new THREE.HemisphereLight(0x8498bf, 0x72614a, 0.65); scene.add(hemi);
+scene.add(new THREE.AmbientLight(0xa0b2cc, 1.60));
+const hemi = new THREE.HemisphereLight(0xa8bbd6, 0x927e64, 0.95); scene.add(hemi);
 
 /* توليد المتاهة: 1 = جدار ، 0 = ممر */
 const COLS = 17, ROWS = 17, CS = 6, WH = 3.6;
@@ -59472,15 +59472,15 @@ function canvasTexture(draw, size=256){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
 }
 const floorTex = canvasTexture((g,s)=>{
-  g.fillStyle='#171a20'; g.fillRect(0,0,s,s);
-  for(let i=0;i<900;i++){ g.fillStyle=`rgba(${20+Math.random()*22|0},${22+Math.random()*22|0},${26+Math.random()*24|0},.5)`; g.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*4,2+Math.random()*4); }
+  g.fillStyle='#343843'; g.fillRect(0,0,s,s);
+  for(let i=0;i<900;i++){ g.fillStyle=`rgba(${39+Math.random()*34|0},${43+Math.random()*34|0},${50+Math.random()*36|0},.5)`; g.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*4,2+Math.random()*4); }
   g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=3;
   for(let i=0;i<=1;i++){ g.strokeRect(0.5,0.5,s-1,s-1); }
 });
 floorTex.repeat.set(COLS*CS/4, ROWS*CS/4);
 const wallTex = canvasTexture((g,s)=>{
-  g.fillStyle='#232833'; g.fillRect(0,0,s,s);
-  for(let i=0;i<700;i++){ g.fillStyle=`rgba(${28+Math.random()*18|0},${32+Math.random()*18|0},${40+Math.random()*20|0},.5)`; g.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*5,2+Math.random()*5); }
+  g.fillStyle='#47505e'; g.fillRect(0,0,s,s);
+  for(let i=0;i<700;i++){ g.fillStyle=`rgba(${54+Math.random()*31|0},${62+Math.random()*31|0},${76+Math.random()*34|0},.5)`; g.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*5,2+Math.random()*5); }
   g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(0,s*0.62,s,3); g.fillRect(0,s*0.3,s,2);
 });
 const doorTex = canvasTexture((g,s)=>{
@@ -59525,7 +59525,7 @@ let exitCell, exitPos, doorDir, doorCenter;
 /* ---------- بناء المستوى ---------- */
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(COLS*CS, ROWS*CS), new THREE.MeshStandardMaterial({ map:floorTex, roughness:.92, metalness:.05 }));
 floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(COLS*CS, ROWS*CS), new THREE.MeshStandardMaterial({ color:0x14171d, roughness:.95 }));
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(COLS*CS, ROWS*CS), new THREE.MeshStandardMaterial({ color:0x323943, roughness:.95 }));
 ceil.rotation.x = Math.PI/2; ceil.position.y = WH; scene.add(ceil);
 
 const wallCells=[]; // (grid نهائية الآن بعد نحت غرفة البوابة)
@@ -59589,7 +59589,7 @@ clueCells.forEach((c,i)=>{
     g.shadowBlur=0; g.font='bold 29px monospace'; g.fillText(`${i+1} / 4`,s/2,s*.84);
   });
   tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
-  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false });
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide, depthWrite:false, toneMapped:false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5), mat);
   mesh.position.set(p.x, 1.7, p.z); scene.add(mesh);
   const light = new THREE.PointLight(0x39ff88, 9, 12, 1.6); light.position.set(p.x, 2.2, p.z); scene.add(light);
@@ -59667,7 +59667,7 @@ yawObj.add(pitchObj); pitchObj.add(camera);
 scene.add(yawObj);
 
 /* كشاف يدوي */
-const flashlight = new THREE.SpotLight(0xfff1cf, 22, 34, 0.57, 0.65, 1.55);
+const flashlight = new THREE.SpotLight(0xfff1cf, 27, 36, 0.64, 0.69, 1.55);
 flashlight.castShadow = true;
 flashlight.shadow.mapSize.set(512,512);
 flashlight.shadow.camera.near = 0.3; flashlight.shadow.camera.far = 34;
